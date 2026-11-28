@@ -1,0 +1,130 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Solar and home",
+        "description": "Choose the sensors solarpaper reads. Every sensor needs a state class, otherwise Home Assistant keeps no long-term statistics for it.",
+        "data": {
+          "solar_power": "Solar power",
+          "solar_energy": "Solar energy",
+          "load_power": "Home power",
+          "load_energy": "Home energy",
+          "grid_mode": "Grid sensors",
+          "battery_mode": "Battery sensors"
+        },
+        "data_description": {
+          "solar_power": "One or more power sensors (W or kW). Several are added up, e.g. one per PV string.",
+          "solar_energy": "Energy counter for solar production (kWh or Wh).",
+          "load_power": "Optional. If left empty, calculated from solar, grid and battery.",
+          "load_energy": "Optional. If left empty, calculated from solar, grid and battery.",
+          "grid_mode": "How your inverter reports grid power.",
+          "battery_mode": "How your inverter reports battery power."
+        }
+      },
+      "grid_split": {
+        "title": "Grid",
+        "data": {
+          "grid_import_power": "Grid import power",
+          "grid_export_power": "Grid export power",
+          "grid_import_energy": "Grid import energy",
+          "grid_export_energy": "Grid export energy"
+        },
+        "data_description": {
+          "grid_import_power": "Power bought from the grid, never negative.",
+          "grid_export_power": "Power sold to the grid, never negative.",
+          "grid_import_energy": "Energy counter for energy bought from the grid (kWh or Wh).",
+          "grid_export_energy": "Energy counter for energy sold to the grid (kWh or Wh)."
+        }
+      },
+      "grid_signed": {
+        "title": "Grid",
+        "data": {
+          "grid_power": "Grid power",
+          "grid_invert": "Invert sign",
+          "grid_import_energy": "Grid import energy",
+          "grid_export_energy": "Grid export energy"
+        },
+        "data_description": {
+          "grid_power": "One sensor, positive when importing and negative when exporting.",
+          "grid_invert": "Turn on if your sensor is negative when importing.",
+          "grid_import_energy": "Energy counter for energy bought from the grid (kWh or Wh).",
+          "grid_export_energy": "Energy counter for energy sold to the grid (kWh or Wh)."
+        }
+      },
+      "battery_split": {
+        "title": "Battery",
+        "data": {
+          "battery_charge_power": "Battery charge power",
+          "battery_discharge_power": "Battery discharge power",
+          "battery_charge_energy": "Battery charge energy",
+          "battery_discharge_energy": "Battery discharge energy",
+          "battery_soc": "Battery state of charge"
+        },
+        "data_description": {
+          "battery_charge_power": "Power going into the battery, never negative.",
+          "battery_discharge_power": "Power coming out of the battery, never negative.",
+          "battery_charge_energy": "Energy counter for energy put into the battery.",
+          "battery_discharge_energy": "Energy counter for energy taken from the battery.",
+          "battery_soc": "Battery level in %."
+        }
+      },
+      "battery_signed": {
+        "title": "Battery",
+        "data": {
+          "battery_power": "Battery power",
+          "battery_invert": "Invert sign",
+          "battery_charge_energy": "Battery charge energy",
+          "battery_discharge_energy": "Battery discharge energy",
+          "battery_soc": "Battery state of charge"
+        },
+        "data_description": {
+          "battery_power": "One sensor, positive when charging and negative when discharging.",
+          "battery_invert": "Turn on if your sensor is positive when discharging.",
+          "battery_charge_energy": "Energy counter for energy put into the battery.",
+          "battery_discharge_energy": "Energy counter for energy taken from the battery.",
+          "battery_soc": "Battery level in %."
+        }
+      }
+    },
+    "error": {
+      "entity_not_found": "This sensor does not exist.",
+      "no_state_class": "This sensor has no state class, so it has no long-term statistics.",
+      "bad_unit_power": "Unsupported unit. Use W, kW or MW.",
+      "bad_unit_energy": "Unsupported unit. Use Wh, kWh or MWh.",
+      "bad_unit_percent": "Unsupported unit. Use %."
+    },
+    "create_entry": {
+      "default": "Setup done. Point Larapaper at `https://<your Home Assistant>{path}` with the header\n\n`Authorization: Bearer {secret}`\n\nThis secret only gives access to the solarpaper data. You can see it again, or replace it, under this integration's **Configure** button."
+    }
+  },
+  "selector": {
+    "grid_mode": {
+      "options": {
+        "split": "Separate import and export sensors",
+        "signed": "One signed sensor"
+      }
+    },
+    "battery_mode": {
+      "options": {
+        "none": "No battery",
+        "split": "Separate charge and discharge sensors",
+        "signed": "One signed sensor"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Endpoint secret",
+        "description": "Larapaper polls `https://<your Home Assistant>{path}` with the header\n\n`Authorization: Bearer {secret}`\n\nGenerate a new secret if this one may have leaked. The old one stops working immediately, so update Larapaper afterwards.",
+        "data": {
+          "regenerate": "Generate a new secret"
+        }
+      },
+      "regenerated": {
+        "title": "New endpoint secret",
+        "description": "The old secret no longer works. Put this one in Larapaper:\n\n`Authorization: Bearer {secret}`"
+      }
+    }
+  }
+}

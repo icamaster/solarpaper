@@ -1,0 +1,13 @@
+{
+  "domain": "solarpaper",
+  "name": "solarpaper",
+  "codeowners": ["@icamaster"],
+  "config_flow": true,
+  "dependencies": ["http", "recorder"],
+  "documentation": "https://github.com/icamaster/solarpaper",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/icamaster/solarpaper/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
