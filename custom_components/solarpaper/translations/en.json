@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Solar and home",
-        "description": "Choose the sensors solarpaper reads. Every sensor needs a state class, otherwise Home Assistant keeps no long-term statistics for it.",
+        "description": "Choose the sensors solarpaper reads. Fields are pre-filled where solarpaper recognised a sensor by its name, so check each one before continuing. Every sensor needs a state class, otherwise Home Assistant keeps no long-term statistics for it.",
         "data": {
           "solar_power": "Solar power",
           "solar_energy": "Solar energy",

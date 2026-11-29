@@ -61,6 +61,7 @@ from .const import (
     POWER_UNITS_TO_W,
 )
 from .secret import generate_secret
+from .suggest import suggest
 
 ATTR_STATE_CLASS = "state_class"
 
@@ -121,6 +122,7 @@ class SolarpaperConfigFlow(ConfigFlow, domain=DOMAIN):
 
     def __init__(self) -> None:
         self._data: dict[str, Any] = {}
+        self._suggested: dict[str, Any] = {}
 
     # -- validation ---------------------------------------------------------
 
@@ -131,20 +133,39 @@ class SolarpaperConfigFlow(ConfigFlow, domain=DOMAIN):
         """
         errors: dict[str, str] = {}
         for key, value in user_input.items():
-            kind = _KINDS.get(key)
-            if kind is None or not value:
+            if key not in _KINDS or not value:
                 continue
             for entity_id in value if isinstance(value, list) else [value]:
-                state = self.hass.states.get(entity_id)
-                if state is None:
-                    errors[key] = "entity_not_found"
-                elif not state.attributes.get(ATTR_STATE_CLASS):
-                    errors[key] = "no_state_class"
-                elif state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) not in _UNITS[kind]:
-                    errors[key] = f"bad_unit_{kind}"
-                if key in errors:
+                if error := self._entity_error(key, entity_id):
+                    errors[key] = error
                     break
         return errors
+
+    def _entity_error(self, key: str, entity_id: str) -> str | None:
+        kind = _KINDS[key]
+        state = self.hass.states.get(entity_id)
+        if state is None:
+            return "entity_not_found"
+        if not state.attributes.get(ATTR_STATE_CLASS):
+            return "no_state_class"
+        if state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) not in _UNITS[kind]:
+            return f"bad_unit_{kind}"
+        return None
+
+    def _form(
+        self,
+        step_id: str,
+        schema: vol.Schema,
+        user_input: dict[str, Any] | None,
+        errors: dict[str, str],
+    ) -> ConfigFlowResult:
+        """Show a form pre-filled with what the user typed, else the guesses."""
+        values = user_input if user_input is not None else self._suggested
+        return self.async_show_form(
+            step_id=step_id,
+            data_schema=self.add_suggested_values_to_schema(schema, values),
+            errors=errors,
+        )
 
     # -- steps --------------------------------------------------------------
 
@@ -157,6 +178,10 @@ class SolarpaperConfigFlow(ConfigFlow, domain=DOMAIN):
             if not errors:
                 self._data.update(user_input)
                 return await self._next_grid_step()
+        elif not self._suggested:
+            self._suggested = suggest(
+                self.hass, lambda key, eid: self._entity_error(key, eid) is None
+            )
 
         schema = vol.Schema(
             {
@@ -172,11 +197,7 @@ class SolarpaperConfigFlow(ConfigFlow, domain=DOMAIN):
                 ),
             }
         )
-        return self.async_show_form(
-            step_id="user",
-            data_schema=self.add_suggested_values_to_schema(schema, user_input),
-            errors=errors,
-        )
+        return self._form("user", schema, user_input, errors)
 
     async def _next_grid_step(self) -> ConfigFlowResult:
         if self._data[CONF_GRID_MODE] == MODE_SIGNED:
@@ -262,11 +283,7 @@ class SolarpaperConfigFlow(ConfigFlow, domain=DOMAIN):
             if not errors:
                 self._data.update(user_input)
                 return await next_step()
-        return self.async_show_form(
-            step_id=step_id,
-            data_schema=self.add_suggested_values_to_schema(schema, user_input),
-            errors=errors,
-        )
+        return self._form(step_id, schema, user_input, errors)
 
     async def _create(self) -> ConfigFlowResult:
         secret = generate_secret()
