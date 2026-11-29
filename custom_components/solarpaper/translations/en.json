@@ -94,7 +94,7 @@
       "bad_unit_percent": "Unsupported unit. Use %."
     },
     "create_entry": {
-      "default": "Setup done. Point Larapaper at `https://<your Home Assistant>{path}` with the header\n\n`Authorization: Bearer {secret}`\n\nThis secret only gives access to the solarpaper data. You can see it again, or replace it, under this integration's **Configure** button."
+      "default": "Setup done. Point Larapaper at your Home Assistant address followed by `{path}` with the header\n\n`Authorization: Bearer {secret}`\n\nThis secret only gives access to the solarpaper data. You can see it again, or replace it, with the **Configure** button of this integration."
     }
   },
   "selector": {
@@ -116,7 +116,7 @@
     "step": {
       "init": {
         "title": "Endpoint secret",
-        "description": "Larapaper polls `https://<your Home Assistant>{path}` with the header\n\n`Authorization: Bearer {secret}`\n\nGenerate a new secret if this one may have leaked. The old one stops working immediately, so update Larapaper afterwards.",
+        "description": "Larapaper polls your Home Assistant address followed by `{path}` with the header\n\n`Authorization: Bearer {secret}`\n\nGenerate a new secret if this one may have leaked. The old one stops working immediately, so update Larapaper afterwards.",
         "data": {
           "regenerate": "Generate a new secret"
         }

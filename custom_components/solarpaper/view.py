@@ -18,10 +18,9 @@ from aiohttp import hdrs, web
 from homeassistant.components.http import KEY_HASS, HomeAssistantView
 from homeassistant.components.http.ban import process_wrong_login
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.util import dt as dt_util
 
 from .const import API_PATH
-from .sample import build_sample
+from .data import async_get_payload
 from .secret import find_entry
 
 _BEARER = "Bearer "
@@ -51,8 +50,5 @@ class SolarpaperView(HomeAssistantView):
                 "solarpaper entry not loaded", HTTPStatus.SERVICE_UNAVAILABLE
             )
 
-        # TODO(step 3): replace with aggregation from recorder statistics.
-        payload = build_sample()
-        payload["generated_at"] = dt_util.now().isoformat(timespec="seconds")
-        payload["timezone"] = hass.config.time_zone
+        payload = await async_get_payload(hass, entry)
         return self.json(payload, headers={hdrs.CACHE_CONTROL: "no-store"})
