@@ -10,7 +10,8 @@ from homeassistant.core import HomeAssistant
 from custom_components.solarpaper.const import DOMAIN
 from custom_components.solarpaper.suggest import suggest
 
-# The user's real sensor list (entity, state, unit, device_class, state_class).
+# A real FoxESS sensor list (entity, state, unit, device_class, state_class),
+# plus non-inverter battery sensors (renamed) that must not be guessed.
 USER_SENSORS = """
 battery_charge|0|kW|power|measurement
 battery_charge_today|0.0|kWh|energy|total_increasing
@@ -20,8 +21,8 @@ battery_discharge_today|0.0|kWh|energy|total_increasing
 battery_discharge_total|6.0|kWh|energy|total
 battery_soc|10|%|battery|measurement
 battery_soh|100|%|battery|measurement
-bedroom_timmerflotte_battery|100|%|battery|measurement
-blue_room_timmerflotte_2033_680_8040_battery|100|%|battery|measurement
+bedroom_sensor_battery|100|%|battery|measurement
+office_sensor_battery|100|%|battery|measurement
 bms_kwh_remaining|11.52|kWh|energy|total
 ct2_meter|0.0|kW|power|measurement
 feed_in|0|kW|power|measurement
@@ -35,14 +36,14 @@ grid_ct|-0.341|kW|power|measurement
 input_energy_today|0.0|kWh|energy|total_increasing
 input_energy_total|0.9|kWh|energy|total
 invbatpower|0.01|kW|power|measurement
-living_room_timmerflotte_2568_592_6669_battery|100|%|battery|measurement
+living_room_sensor_battery|100|%|battery|measurement
 load_energy_today|0.1|kWh|energy|total_increasing
 load_power|0.341|kW|power|measurement
 load_power_total|15.4|kWh|energy|total
 max_soc|90|%|battery|measurement
 min_soc|10|%|battery|measurement
 min_soc_on_grid|10|%|battery|measurement
-pixel_8_battery_level|72|%|battery|measurement
+phone_battery_level|72|%|battery|measurement
 pv1_energy_total|0.000|kWh|energy|total
 pv1_power|0.0|kW|power|measurement
 pv2_energy_total|0.000|kWh|energy|total
@@ -50,7 +51,7 @@ pv2_power|0.0|kW|power|measurement
 rpower|0.0|kW|power|measurement
 solar_energy_today|0.0|kWh|energy|total_increasing
 solar_energy_total|3.7|kWh|energy|total
-timmerflotte_temp_hmd_sensor_battery|100|%|battery|measurement
+hallway_sensor_battery|100|%|battery|measurement
 total_yield_today|0.0|kWh|energy|total_increasing
 total_yield_total|6.5|kWh|energy|total
 """

@@ -1,14 +1,22 @@
 name: Release
 
-# On a published GitHub release: check the tag matches the integration
-# version, then attach the Larapaper recipe zip. The recipe catalog points
-# at releases/latest/download/solarpaper-recipe.zip.
+# Pushing a version tag (e.g. v0.3.3) is enough: this checks the tag matches
+# the integration version, creates the GitHub release with generated notes,
+# and attaches the Larapaper recipe zip. A release created by hand in the
+# GitHub UI also gets the zip attached. The recipe catalog points at
+# releases/latest/download/solarpaper-recipe.zip.
 on:
+  push:
+    tags: ["v*"]
   release:
     types: [published]
 
 permissions:
   contents: write
+
+# A hand-made release fires both events for the same tag; run them one at a time.
+concurrency:
+  group: release-${{ github.ref_name }}
 
 jobs:
   recipe:
@@ -21,14 +29,20 @@ jobs:
           version=$(python3 -c "import json; print(json.load(open('custom_components/solarpaper/manifest.json'))['version'])")
           tag="${GITHUB_REF_NAME#v}"
           if [ "$tag" != "$version" ]; then
-            echo "::error::Release tag $GITHUB_REF_NAME does not match manifest version $version"
+            echo "::error::Tag $GITHUB_REF_NAME does not match manifest version $version"
             exit 1
           fi
 
       - name: Build recipe zip
         run: python3 scripts/build_recipe.py
 
-      - name: Attach to release
+      - name: Create release or attach to it
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" dist/solarpaper-recipe.zip --clobber
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/solarpaper-recipe.zip --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/solarpaper-recipe.zip \
+              --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+          fi
