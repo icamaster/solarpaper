@@ -2,21 +2,21 @@
   "config": {
     "step": {
       "user": {
-        "title": "Solar and home",
+        "title": "Solar and usage",
         "description": "Choose the sensors solarpaper reads. Fields are pre-filled where solarpaper recognised a sensor by its name, so check each one before continuing. Every sensor needs a state class, otherwise Home Assistant keeps no long-term statistics for it.",
         "data": {
           "solar_power": "Solar power",
           "solar_energy": "Solar energy",
-          "load_power": "Home power",
-          "load_energy": "Home energy",
+          "load_power": "Usage power",
+          "load_energy": "Usage energy",
           "grid_mode": "Grid sensors",
           "battery_mode": "Battery sensors"
         },
         "data_description": {
           "solar_power": "One or more power sensors (W or kW). Several are added up, e.g. one per PV string.",
           "solar_energy": "Energy counter for solar production (kWh or Wh).",
-          "load_power": "Optional. If left empty, calculated from solar, grid and battery.",
-          "load_energy": "Optional. If left empty, calculated from solar, grid and battery.",
+          "load_power": "Total power your home uses (Home Assistant calls this Home on the Energy dashboard). Optional: if left empty, calculated from solar, grid and battery.",
+          "load_energy": "Energy counter for the total your home uses. Optional: if left empty, calculated from solar, grid and battery.",
           "grid_mode": "How your inverter reports grid power.",
           "battery_mode": "How your inverter reports battery power."
         }

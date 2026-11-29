@@ -301,7 +301,10 @@ def _today(flows: Flows) -> dict[str, Any]:
     has_battery = flows.battery_w is not None
 
     self_sufficiency = None
-    if load and grid_import is not None:
+    # Same as Home Assistant's Energy dashboard gauge:
+    # (1 - min(1, grid import / home usage)) * 100, only when usage > 0.
+    # Like HA, grid energy that charges the battery counts as "from grid".
+    if load is not None and load > 0 and grid_import is not None:
         self_sufficiency = _round_int(
             min(max(100 * (1 - grid_import / load), 0), 100)
         )

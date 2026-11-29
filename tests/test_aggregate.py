@@ -187,3 +187,11 @@ def test_dst_days(day, hours) -> None:
     # Every bit of energy lands in some hour, nothing is lost or doubled.
     assert sum(v for v in g if v) == pytest.approx(p["today"]["grid_import_kwh"], abs=0.05)
     assert len(p["series"]["load_w"]) == 96
+
+
+def test_self_sufficiency_needs_positive_usage() -> None:
+    """Like HA's gauge: no value when home usage is zero or negative."""
+    data = rows()
+    for r in data["sensor.load_energy_today"]:
+        r["change"] = 0.0
+    assert _payload(data=data)["today"]["self_sufficiency_pct"] is None

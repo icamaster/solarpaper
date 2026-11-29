@@ -1,13 +1,22 @@
 {
   "domain": "solarpaper",
   "name": "solarpaper",
-  "codeowners": ["@icamaster"],
+  "categories": [
+    "energy.solar_batteries",
+    "energy.meters_monitoring"
+  ],
+  "codeowners": [
+    "@icamaster"
+  ],
   "config_flow": true,
-  "dependencies": ["http", "recorder"],
+  "dependencies": [
+    "http",
+    "recorder"
+  ],
   "documentation": "https://github.com/icamaster/solarpaper",
   "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/icamaster/solarpaper/issues",
   "requirements": [],
-  "version": "0.3.0"
+  "version": "0.3.2"
 }

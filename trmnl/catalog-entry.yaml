@@ -1,0 +1,36 @@
+# Entry for the Larapaper community recipe catalog
+# (github.com/bnussbau/trmnl-recipe-catalog, file catalog.yaml).
+# To submit: fork that repo, paste the entry below into catalog.yaml in
+# alphabetical key order, and open a pull request. Not used by this repo.
+#
+# zip_url points at the newest GitHub release asset, which
+# .github/workflows/release.yml builds; settings.yml sits at the zip root,
+# so no zip_entry_path is needed. Publish a release before submitting.
+icamaster-solarpaper:
+  name: solarpaper
+  trmnlp:
+    id: null
+    repo: https://github.com/icamaster/solarpaper
+    zip_url: https://github.com/icamaster/solarpaper/releases/latest/download/solarpaper-recipe.zip
+    zip_entry_path: null
+    version: null
+  logo_url: https://raw.githubusercontent.com/icamaster/solarpaper/main/custom_components/solarpaper/brand/icon.png
+  screenshot_url: https://raw.githubusercontent.com/icamaster/solarpaper/main/docs/screenshot.png
+  license: MIT
+  byos:
+    byos_laravel:
+      compatibility: true
+      compatibility_note: Needs the solarpaper Home Assistant integration.
+      min_version: 0.49.0
+      renderer: null
+  author:
+    github: icamaster
+    name: Cezar Chirila
+  funding: {}
+  author_bio:
+    description: >-
+      Daily solar, battery and grid dashboard from Home Assistant: today's
+      totals, a solar / usage / battery chart, and where the energy went.
+      Works with any inverter; needs the solarpaper integration.
+    category: home,energy
+    github_url: https://github.com/icamaster/solarpaper
