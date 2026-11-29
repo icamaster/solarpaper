@@ -1,0 +1,38 @@
+---
+name: solarpaper
+strategy: polling
+polling_verb: get
+polling_url: "{{ ha_url }}/api/solarpaper"
+polling_headers: "authorization=Bearer {{ api_secret }}"
+refresh_interval: 30
+no_screen_padding: 'no'
+dark_mode: 'no'
+static_data: ''
+custom_fields:
+- keyname: about
+  field_type: author_bio
+  name: About solarpaper
+  description: >-
+    Solar, battery and grid dashboard from Home Assistant. Needs the
+    solarpaper integration (custom_components/solarpaper) installed in
+    Home Assistant. Its setup shows the URL path and the secret.
+  github_url: https://github.com/icamaster/solarpaper
+  category: home,energy
+- keyname: ha_url
+  field_type: url
+  name: Home Assistant URL
+  description: Address Larapaper can reach, without a trailing slash.
+  placeholder: https://homeassistant.example.com
+- keyname: title
+  field_type: string
+  name: Title
+  description: Shown in the title bar, e.g. "Daily Solar" or "Home energy today".
+  placeholder: Daily Solar
+  optional: true
+- keyname: api_secret
+  field_type: password
+  name: solarpaper secret
+  description: >-
+    Shown when you add the solarpaper integration, and under its
+    Configure button. It is not a Home Assistant token and only gives
+    access to the solarpaper data.

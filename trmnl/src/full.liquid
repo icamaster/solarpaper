@@ -1,0 +1,200 @@
+{% comment %}
+  solarpaper full view, 800x480. Reads only the v1 payload (see CLAUDE.md).
+  Colours are the 4 levels a 2-bit panel shows exactly:
+    black = usage (home consumption), #555 = battery, #aaa = solar,
+    white + outline = grid.
+{% endcomment %}
+{% assign settings = trmnl.plugin_settings.custom_fields_values %}
+{% assign title = settings.title | default: "Daily Solar" %}
+
+{% assign batt_w = recent.battery_w | default: 0 %}
+{% assign batt_abs = batt_w | abs %}
+{% if batt_abs < 50 %}{% assign batt_state = "Idle" %}
+{% elsif batt_w > 0 %}{% assign batt_state = "Charging" %}
+{% else %}{% assign batt_state = "Discharging" %}{% endif %}
+
+<style>
+  .sp { display: flex; gap: 16px; width: 100%; height: 100%; }
+  .sp-main { flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .sp-side { flex: 0 0 214px; display: flex; flex-direction: column; gap: 10px;
+             border-left: 2px solid #000; padding-left: 14px; }
+  .sp-tiles { display: flex; gap: 8px; }
+  .sp-tile { flex: 1 1 0; border: 2px solid #000; border-radius: 8px; padding: 4px 8px;
+             display: flex; flex-direction: column; }
+  .sp-tile .value { white-space: nowrap; }
+  .sp-tile--wide { flex-grow: 1.35; }
+  .sp-tile--inv { background: #000; color: #fff; }
+  .sp-tile--inv .label, .sp-tile--inv .value { color: #fff; }
+  .sp-unit { font-size: 14px; font-weight: 400; }
+  #sp-chart { flex: 1 1 auto; min-height: 0; }
+  .sp-legend { display: flex; gap: 14px; align-items: center; margin-top: 2px; }
+  .sp-legend svg { vertical-align: middle; margin-right: 4px; }
+  .sp-section { display: flex; flex-direction: column; gap: 3px; }
+  .sp-row { display: flex; justify-content: space-between; align-items: baseline; }
+  .sp-bar { display: flex; height: 16px; border: 2px solid #000; border-radius: 4px; overflow: hidden; }
+  .sp-bar > div { height: 100%; }
+  .sp-c-home { background: #000; }
+  .sp-c-batt { background: #555; }
+  .sp-c-solar { background: #aaa; }
+  .sp-c-grid { background: #fff; }
+  .sp-key { display: inline-block; width: 10px; height: 10px; border: 1.5px solid #000;
+            margin-right: 3px; vertical-align: baseline; }
+  .sp-soc { height: 12px; border: 2px solid #000; border-radius: 4px; overflow: hidden; }
+  .sp-soc > div { height: 100%; background: #000; }
+</style>
+
+<div class="layout">
+  <div class="sp">
+    <div class="sp-main">
+      <div class="sp-tiles">
+        <div class="sp-tile">
+          <span class="label label--small">Solar</span>
+          <span class="value value--small value--tnums">{{ today.solar_kwh | default: "–" }}<span class="sp-unit"> kWh</span></span>
+        </div>
+        <div class="sp-tile">
+          <span class="label label--small">Usage</span>
+          <span class="value value--small value--tnums">{{ today.load_kwh | default: "–" }}<span class="sp-unit"> kWh</span></span>
+        </div>
+        <div class="sp-tile sp-tile--wide">
+          <span class="label label--small">Grid in / out</span>
+          <span class="value value--small value--tnums">{{ today.grid_import_kwh | default: "–" }}<span class="sp-unit"> / </span>{{ today.grid_export_kwh | default: "–" }}<span class="sp-unit"> kWh</span></span>
+        </div>
+        <div class="sp-tile sp-tile--inv">
+          <span class="label label--small">Self-sufficient</span>
+          <span class="value value--small value--tnums">{% if today.self_sufficiency_pct != nil %}{{ today.self_sufficiency_pct }}<span class="sp-unit"> %</span>{% else %}–{% endif %}</span>
+        </div>
+      </div>
+      <div class="sp-legend">
+        <span class="label label--small"><svg width="18" height="10"><rect x="0" y="1" width="18" height="8" fill="#aaa" stroke="#555"/></svg>Solar kW</span>
+        <span class="label label--small"><svg width="18" height="10"><line x1="0" y1="5" x2="18" y2="5" stroke="#000" stroke-width="3"/></svg>Usage kW</span>
+        {% if recent.battery_soc != nil %}<span class="label label--small"><svg width="18" height="10"><line x1="0" y1="5" x2="18" y2="5" stroke="#555" stroke-width="2" stroke-dasharray="5 3"/></svg>Battery %</span>{% endif %}
+      </div>
+      <div id="sp-chart"></div>
+    </div>
+
+    <div class="sp-side">
+      {% if recent.battery_soc != nil %}
+      <div class="sp-section">
+        <div class="sp-row">
+          <span class="label">Battery</span>
+          <span class="value value--small value--tnums">{{ recent.battery_soc }}<span class="sp-unit"> %</span></span>
+        </div>
+        <div class="sp-soc"><div style="width: {{ recent.battery_soc }}%"></div></div>
+        <div class="sp-row">
+          <span class="label label--small">{{ batt_state }}</span>
+          {% if batt_state != "Idle" %}<span class="label label--small">{{ batt_abs | divided_by: 1000.0 | round: 1 }} kW</span>{% endif %}
+        </div>
+        <div class="sp-row">
+          <span class="label label--small">Today</span>
+          <span class="label label--small">+{{ today.battery_charge_kwh }} / −{{ today.battery_discharge_kwh }} kWh</span>
+        </div>
+      </div>
+      {% endif %}
+
+      {% assign st = today.solar_to %}
+      {% assign st_total = st.home_kwh | plus: st.battery_kwh | plus: st.grid_kwh %}
+      <div class="sp-section">
+        <span class="label">Solar went to</span>
+        {% if st_total > 0 %}
+        <div class="sp-bar">
+          <div class="sp-c-home" style="width: {{ st.home_kwh | times: 100.0 | divided_by: st_total }}%"></div>
+          <div class="sp-c-batt" style="width: {{ st.battery_kwh | times: 100.0 | divided_by: st_total }}%"></div>
+          <div class="sp-c-grid" style="width: {{ st.grid_kwh | times: 100.0 | divided_by: st_total }}%"></div>
+        </div>
+        <div class="sp-row"><span class="label label--small"><i class="sp-key sp-c-home"></i>Usage</span><span class="label label--small">{{ st.home_kwh }} kWh</span></div>
+        <div class="sp-row"><span class="label label--small"><i class="sp-key sp-c-batt"></i>Battery</span><span class="label label--small">{{ st.battery_kwh }} kWh</span></div>
+        <div class="sp-row"><span class="label label--small"><i class="sp-key sp-c-grid"></i>Grid</span><span class="label label--small">{{ st.grid_kwh }} kWh</span></div>
+        {% else %}<span class="label label--small">No solar yet</span>{% endif %}
+      </div>
+
+      {% assign hf = today.home_from %}
+      {% assign hf_total = hf.solar_kwh | plus: hf.battery_kwh | plus: hf.grid_kwh %}
+      <div class="sp-section">
+        <span class="label">Usage supplied by</span>
+        {% if hf_total > 0 %}
+        <div class="sp-bar">
+          <div class="sp-c-solar" style="width: {{ hf.solar_kwh | times: 100.0 | divided_by: hf_total }}%"></div>
+          <div class="sp-c-batt" style="width: {{ hf.battery_kwh | times: 100.0 | divided_by: hf_total }}%"></div>
+          <div class="sp-c-grid" style="width: {{ hf.grid_kwh | times: 100.0 | divided_by: hf_total }}%"></div>
+        </div>
+        <div class="sp-row"><span class="label label--small"><i class="sp-key sp-c-solar"></i>Solar</span><span class="label label--small">{{ hf.solar_kwh }} kWh</span></div>
+        <div class="sp-row"><span class="label label--small"><i class="sp-key sp-c-batt"></i>Battery</span><span class="label label--small">{{ hf.battery_kwh }} kWh</span></div>
+        <div class="sp-row"><span class="label label--small"><i class="sp-key sp-c-grid"></i>Grid</span><span class="label label--small">{{ hf.grid_kwh }} kWh</span></div>
+        {% else %}<span class="label label--small">No data yet</span>{% endif %}
+      </div>
+
+      <div class="sp-section">
+        <span class="label">Last {{ recent.avg_min }} min</span>
+        <div class="sp-row"><span class="label label--small">Solar</span><span class="label label--small">{{ recent.solar_w | default: 0 | divided_by: 1000.0 | round: 1 }} kW</span></div>
+        <div class="sp-row"><span class="label label--small">Usage</span><span class="label label--small">{{ recent.load_w | default: 0 | divided_by: 1000.0 | round: 1 }} kW</span></div>
+        {% assign grid_w = recent.grid_w | default: 0 %}
+        <div class="sp-row"><span class="label label--small">{% if grid_w < 0 %}Grid export{% else %}Grid import{% endif %}</span><span class="label label--small">{{ grid_w | abs | divided_by: 1000.0 | round: 1 }} kW</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="title_bar">
+  <span class="title">{{ title }}</span>
+  <span class="instance">{{ generated_at | date: "%a %-d %b" }} · updated {{ generated_at | slice: 11, 5 }}</span>
+</div>
+
+<script src="https://trmnl.com/js/highcharts/12.3.0/highcharts.js"></script>
+<script>
+(function () {
+  var solar = {{ series.solar_w | json }};
+  var load = {{ series.load_w | json }};
+  var soc = {{ series.battery_soc | json }};
+  var step = {{ series.interval_min | default: 15 }} / 60;
+  var stamp = "{{ generated_at }}";
+  var now = parseInt(stamp.substr(11, 2), 10) + parseInt(stamp.substr(14, 2), 10) / 60;
+
+  function kw(list) {
+    return list.map(function (v) { return v === null ? null : v / 1000; });
+  }
+  var hasSoc = soc.some(function (v) { return v !== null; });
+  // SVG text doesn't inherit the page font, so pass it explicitly.
+  var font = window.getComputedStyle(document.querySelector(".label") || document.body).fontFamily;
+  var text = { color: "#000", fontSize: "13px", fontFamily: font };
+
+  // Draw after web fonts load: Highcharts measures axis labels when it
+  // draws, and a late font swap would leave them clipped.
+  var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  fontsReady.then(function () {
+  Highcharts.chart("sp-chart", {
+    chart: { animation: false, backgroundColor: null, spacing: [6, 2, 0, 2],
+             style: { fontFamily: font } },
+    title: { text: null }, credits: { enabled: false }, legend: { enabled: false },
+    tooltip: { enabled: false },
+    plotOptions: { series: { animation: false, enableMouseTracking: false,
+                             marker: { enabled: false }, states: { hover: { enabled: false } } },
+                 },
+    xAxis: {
+      min: 0, max: 24, tickPositions: [0, 3, 6, 9, 12, 15, 18, 21, 24],
+      lineColor: "#000", lineWidth: 2, tickColor: "#000", tickLength: 4,
+      // Clock times every 3 h (00:00 ... 24:00).
+      labels: { style: text, overflow: "allow", crop: false,
+                formatter: function () {
+                  return ("0" + this.value).slice(-2) + ":00";
+                } },
+      plotLines: [{ value: now, color: "#000", width: 1, dashStyle: "ShortDash", zIndex: 5 }]
+    },
+    yAxis: [
+      { title: { text: null }, min: 0, gridLineColor: "#aaa", gridLineDashStyle: "Dot",
+        labels: { style: text, format: "{value} kW" } },
+      { title: { text: null }, min: 0, max: 100, opposite: true,
+        gridLineWidth: 0, tickPositions: [0, 50, 100], visible: hasSoc,
+        labels: { style: text, format: "{value}%" } }
+    ],
+    series: [
+      { type: "area", yAxis: 0, data: kw(solar), pointStart: step / 2, pointInterval: step,
+        color: "#555", lineWidth: 1, fillColor: "#aaa", zIndex: 1 },
+      { type: "line", yAxis: 0, data: kw(load), pointStart: step / 2, pointInterval: step,
+        color: "#000", lineWidth: 3, zIndex: 4 },
+      { type: "line", yAxis: 1, data: soc, pointStart: step / 2, pointInterval: step,
+        color: "#555", lineWidth: 2, dashStyle: "Dash", zIndex: 3 }
+    ]
+  });
+  });
+})();
+</script>

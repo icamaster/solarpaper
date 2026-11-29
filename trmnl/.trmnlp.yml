@@ -1,0 +1,16 @@
+# trmnlp configuration for local previews (not part of the recipe).
+# Previews poll scripts/sample_server.py, which serves sample-data.json
+# exactly like the integration's endpoint would.
+---
+watch:
+  - .trmnlp.yml
+  - src
+
+time_zone: Europe/London
+
+custom_fields:
+  ha_url: http://127.0.0.1:8765
+  api_secret: preview-secret
+
+variables:
+  trmnl: {}
